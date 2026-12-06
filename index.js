@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits, PermissionsBitField, REST, Routes, SlashCommandBuilder } = require('discord.js');
+const { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder } = require('discord.js');
 const express = require('express');
 const cron = require('node-cron');
 const fs = require('fs');
@@ -8,6 +8,10 @@ const QUOTA_CHANNEL_ID = '1578817882266017852';
 const BASE_ROLE_NAME = 'MoFR Personnel';
 const CUSTOM_EMOJI_NAME = 'MoFR';
 const DEFAULT_START_DATE = '2026-12-06';
+
+const ALLOWED_COMMAND_ROLES = [
+  '---HICUH---'
+];
 
 const BIWEEKLY_POINT_QUOTAS = [
   { roleName: '3rd Class Diplomat', required: 4 },
@@ -101,6 +105,14 @@ function hasExactRole(member, roleName) {
 function isSDOPlus(member) {
   return member.roles.cache.some((r) =>
     r.name.trim().toLowerCase().startsWith('senior diplomatic')
+  );
+}
+
+function canUseCommand(member) {
+  return member.roles.cache.some((r) =>
+    ALLOWED_COMMAND_ROLES.some(
+      (allowed) => allowed.trim().toLowerCase() === r.name.trim().toLowerCase()
+    )
   );
 }
 
@@ -214,7 +226,6 @@ client.once('ready', async () => {
     new SlashCommandBuilder()
       .setName('larpatron3000')
       .setDescription('Skip the timer, run the full quota reset immediately, and restart the 14-day cycle')
-      .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageRoles)
       .toJSON()
   ];
 
@@ -248,6 +259,13 @@ client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.commandName === 'larpatron3000') {
+    if (!canUseCommand(interaction.member)) {
+      return interaction.reply({
+        content: '❌ You do not have the required role (`---HICUH---`) to use this command.',
+        ephemeral: true
+      });
+    }
+
     const mofrEmoji = getMofrEmoji(interaction.guild);
     await interaction.reply({
       content: `${mofrEmoji} **Skip activated!** Running the full quota reset now and restarting the 2-week timer from today. ${mofrEmoji}`,
@@ -257,6 +275,10 @@ client.on('interactionCreate', async (interaction) => {
     resetCycleToToday();
     await checkQuotas(interaction.guild, true);
   }
+});
+
+client.login(process.env.TOKEN);
+
 });
 
 client.login(process.env.TOKEN);
