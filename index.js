@@ -3,8 +3,8 @@ const express = require('express');
 const cron = require('node-cron');
 const fs = require('fs');
 
-const SERVER_ID = '1568190897554718820';
-const QUOTA_CHANNEL_ID = '1578817882266017852';
+const SERVER_ID = '1521556387535126608';
+const QUOTA_CHANNEL_ID = '1579124814856065035';
 const BASE_ROLE_NAME = 'MoFR Personnel';
 const CUSTOM_EMOJI_NAME = 'MoFR';
 const DEFAULT_START_DATE = '2026-12-06';
